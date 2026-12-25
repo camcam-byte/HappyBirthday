@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giáng Sinh Ấm Áp &amp; Sinh Nhật Khải (25–26/12/2026)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --wine: #4a121c;
+      --pine: #0f3b2e;
+      --cream: #fff6e8;
+      --gold: #f5c76b;
+      --hearth: #ff8c42;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b0c12 0%, #0d1614 55%, #07090b 100%);
+      color: var(--cream);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Stage & Crossfade */
+    .stage-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 410px;
+      max-height: 70vh;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 199, 107, 0.22);
+      background: #0c1418;
+    }
+
+    @media (max-width: 640px) {
+      .stage-shell {
+        min-height: 330px;
+        aspect-ratio: 4 / 5;
+        max-height: 62vh;
+        border-radius: 18px;
+      }
+    }
+
+    canvas#sceneCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .scene-fade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(255, 224, 170, 0.14), rgba(10, 6, 8, 0.72));
+      opacity: 0;
+      transition: opacity 0.65s ease;
+    }
+
+    .scene-fade.active {
+      opacity: 1;
+    }
+
+    /* Glass panels */
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(44, 14, 21, 0.86), rgba(16, 36, 31, 0.88));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(245, 199, 107, 0.24);
+      border-radius: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    .btn-warm {
+      background: linear-gradient(135deg, #b83348 0%, #7d1d2d 100%);
+      color: #fff8ed;
+      border: 1px solid rgba(255, 225, 165, 0.35);
+      border-radius: 12px;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 6px 18px rgba(130, 22, 40, 0.4);
+    }
+
+    .btn-warm:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 10px 24px rgba(245, 199, 107, 0.25);
+    }
+
+    .btn-warm:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f3c463 0%, #d49438 100%);
+      color: #241008;
+      font-weight: 700;
+      border: 1px solid rgba(255, 248, 220, 0.65);
+      border-radius: 12px;
+      transition: transform 0.16s ease, filter 0.2s ease;
+      box-shadow: 0 8px 22px rgba(235, 178, 72, 0.35);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 246, 232, 0.08);
+      color: var(--cream);
+      border: 1px solid rgba(255, 246, 232, 0.2);
+      border-radius: 12px;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(255, 246, 232, 0.16);
+      border-color: rgba(245, 199, 107, 0.5);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Mini-game overlay */
+    .minigame-card {
+      background: linear-gradient(160deg, rgba(24, 12, 18, 0.94), rgba(13, 33, 28, 0.95));
+      border: 1px solid rgba(245, 199, 107, 0.45);
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 199, 107, 0.45); }
+      50% { box-shadow: 0 0 24px 6px rgba(245, 199, 107, 0.2); }
+    }
+
+    .glow-ring {
+      animation: pulseGlow 2.2s infinite;
+    }
+
+    /* Custom subtle scrollbar for scene jump modal */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(245, 199, 107, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="px-3 py-3 sm:px-6 sm:py-5 flex flex-col items-center">
+  <div class="w-full max-w-6xl flex flex-col gap-3 sm:gap-4">
+    <!-- Top Header Bar -->
+    <header class="glass-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300/30 to-rose-700/50 border border-amber-300/40 flex items-center justify-center text-xl shrink-0">
+          🎄
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display text-base sm:text-xl font-bold text-amber-200 truncate">
+            Giáng Sinh Ấm Áp &amp; Sinh Nhật Khải
+          </h1>
+          <p class="text-xs text-amber-100/75 truncate">
+            25/12/2026 → 0:00 26/12/2026 · Quà nhỏ từ Trúc gửi ông Khải
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnAudio" class="btn-ghost px-3 py-2 text-xs sm:text-sm flex items-center gap-1.5" type="button" aria-label="Bật hoặc tắt âm thanh">
+          <span id="audioIcon">🔇</span>
+          <span id="audioLabel">Bật nhạc lo-fi</span>
+        </button>
+        <button id="btnJumpMidnight" class="btn-gold px-3 py-2 text-xs sm:text-sm flex items-center gap-1.5" type="button">
+          <span>🕛</span>
+          <span>Tới 0:00 Sinh nhật</span>
+        </button>
+        <button id="btnSceneList" class="btn-ghost px-3 py-2 text-xs sm:text-sm" type="button">
+          Danh sách cảnh
+        </button>
+      </div>
+    </header>
+
+    <!-- Scene Progress -->
+    <div class="flex items-center gap-3 px-1">
+      <span id="sceneBadge" class="text-xs sm:text-sm font-semibold text-amber-200 shrink-0">Cảnh 1 / 28</span>
+      <div class="flex-1 h-2 rounded-full bg-white/10 overflow-hidden border border-amber-200/15">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-rose-500 via-amber-300 to-emerald-400 transition-all duration-500" style="width: 3.57%;"></div>
+      </div>
+      <span id="clockBadge" class="text-xs sm:text-sm font-mono text-amber-100/90 shrink-0">25/12 · 22:15</span>
+    </div>
+
+    <!-- Main Interactive Stage -->
+    <main class="stage-shell" id="stageShell">
+      <canvas id="sceneCanvas"></canvas>
+      <div id="sceneFade" class="scene-fade"></div>
+
+      <!-- Top-left Environment Tag -->
+      <div class="absolute top-3 left-3 z-10 flex items-center gap-2 flex-wrap">
+        <span id="envTag" class="px-3 py-1 rounded-full text-xs font-medium bg-black/55 border border-amber-200/25 text-amber-100 backdrop-blur-md">
+          ❄️ Ngoài trời · Quảng trường tuyết
+        </span>
+        <span id="hobbyTag" class="hidden px-3 py-1 rounded-full text-xs font-medium bg-emerald-950/75 border border-emerald-300/35 text-emerald-200 backdrop-blur-md">
+          🧪 Hóa học
+        </span>
+      </div>
+
+      <!-- Mini-game Overlay Container -->
+      <div id="minigameOverlay" class="hidden absolute inset-0 z-20 p-3 sm:p-6 flex items-center justify-center bg-black/55 backdrop-blur-sm">
+        <div id="minigameBox" class="minigame-card w-full max-w-lg p-4 sm:p-6 text-amber-50"></div>
+      </div>
+
+      <!-- Toast / Feedback Banner -->
+      <div id="toastBanner" class="hidden absolute top-3 right-3 z-30 max-w-xs px-3.5 py-2 rounded-xl bg-emerald-950/90 border border-emerald-300/50 text-emerald-100 text-xs sm:text-sm shadow-lg"></div>
+    </main>
+
+    <!-- Dialogue & Controls Panel -->
+    <section class="glass-panel p-4 sm:p-5 flex flex-col gap-3.5">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="speakerBadge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-rose-900/80 border border-amber-300/35 text-amber-200">
+            Trúc
+          </span>
+          <span id="moodBadge" class="text-xs text-amber-100/70 italic">mỉm cười nhẹ</span>
+        </div>
+        <span id="sceneTitle" class="text-xs sm:text-sm text-amber-200/85 font-medium text-right hidden sm:block">
+          Đêm Giáng sinh lớp 12
+        </span>
+      </div>
+
+      <p id="dialogueText" class="text-sm sm:text-lg leading-relaxed text-amber-50 min-h-[3.5rem] flex items-center">
+        Đang tải câu chuyện...
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-amber-200/15">
+        <div class="flex items-center gap-2">
+          <button id="btnPrev" class="btn-ghost px-3.5 py-2 text-xs sm:text-sm font-medium" type="button">
+            ← Quay lại
+          </button>
+          <button id="btnNext" class="btn-warm px-5 py-2 text-xs sm:text-sm font-semibold" type="button">
+            Tiếp tục →
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btnReplayGame" class="hidden btn-gold px-3.5 py-2 text-xs sm:text-sm" type="button">
+            🎮 Chơi lại mini-game
+          </button>
+          <button id="btnAuto" class="btn-ghost px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5" type="button">
+            <span id="autoIcon">▶️</span>
+            <span id="autoLabel">Tự động phát</span>
+          </button>
+          <button id="btnRestart" class="btn-ghost px-3 py-2 text-xs sm:text-sm" type="button">
+            Đọc lại từ đầu
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Scene Selector Modal -->
+  <div id="sceneModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="minigame-card w-full max-w-2xl max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-amber-200/20 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-lg font-bold text-amber-200">Chọn cảnh (28 cảnh)</h2>
+          <p class="text-xs text-amber-100/70">Chuyển nhanh tới bất kỳ khoảnh khắc nào trong câu chuyện</p>
+        </div>
+        <button id="btnCloseModal" class="btn-ghost px-3 py-1.5 text-sm" type="button">✕</button>
+      </div>
+      <div id="sceneGrid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * WEB AUDIO API ENGINE (Nhẹ nhàng: lo-fi chord, chuông Giáng sinh, tiếng tuyết, pháo hoa)
+     * Không dùng file âm thanh ngoài, tự tạo an toàn khi người dùng tương tác.
+     * =========================================================================
+     */
+    const AudioEngine = (() => {
+      let ctx = null;
+      let enabled = false;
+      let masterGain = null;
+      let loopTimer = null;
+      let step = 0;
+
+      // Hợp âm lo-fi ấm áp (Cmaj7 -> Am7 -> Fmaj7 -> G6)
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88],
+        [220.00, 261.63, 329.63, 392.00],
+        [174.61, 220.00, 261.63, 349.23],
+        [196.00, 246.94, 293.66, 329.63],
+      ];
+
+      const melody = [
+        523.25, 0, 659.25, 587.33, 523.25, 0, 493.88, 0,
+        440.00, 0, 523.25, 493.88, 440.00, 0, 392.00, 0,
+        349.23, 0, 440.00, 523.25, 587.33, 0, 523.25, 0,
+        493.88, 0, 587.33, 659.25, 587.33, 493.88, 392.00, 0,
+      ];
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          ctx = new AudioCtx();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.22;
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, duration = 0.6, type = 'sine', vol = 0.14, delay = 0) {
+        if (!enabled || !ctx || !masterGain || freq <= 0) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      }
+
+      function playChime() {
+        if (!enabled) return;
+        [783.99, 987.77, 1174.66].forEach((f, idx) => {
+          playTone(f, 0.9, 'triangle', 0.08, idx * 0.09);
+        });
+      }
+
+      function playPop(pitch = 520) {
+        if (!enabled) return;
+        playTone(pitch, 0.16, 'sine', 0.16, 0);
+      }
+
+      function playHappyBirthdayChime() {
+        if (!enabled) return;
+        const notes = [392, 392, 440, 392, 523.25, 493.88, 392, 392, 440, 392, 587.33, 523.25];
+        notes.forEach((n, i) => {
+          playTone(n, 0.36, 'triangle', 0.13, i * 0.24);
+        });
+      }
+
+      function startLoop() {
+        stopLoop();
+        loopTimer = setInterval(() => {
+          if (!enabled || !ctx) return;
+          const chordIdx = Math.floor(step / 8) % chords.length;
+          if (step % 8 === 0) {
+            chords[chordIdx].forEach((f, i) => {
+              playTone(f, 2.6, 'sine', 0.045, i * 0.03);
+            });
+          }
+          const note = melody[step % melody.length];
+          if (note > 0) {
+            playTone(note, 0.45, 'triangle', 0.05);
+          }
+          // Tiếng chuông nhẹ lúc đầu ô nhịp
+          if (step % 16 === 0) {
+            playTone(1046.5, 0.7, 'sine', 0.025);
+          }
+          step++;
+        }, 430);
+      }
+
+      function stopLoop() {
+        if (loopTimer) {
+          clearInterval(loopTimer);
+          loopTimer = null;
+        }
+      }
+
+      function toggle() {
+        ensureContext();
+        enabled = !enabled;
+        if (enabled) {
+          startLoop();
+          playChime();
+        } else {
+          stopLoop();
+        }
+        return enabled;
+      }
+
+      return { toggle, playChime, playPop, playHappyBirthdayChime, isEnabled: () => enabled };
+    })();
+
+    /**
+     * =========================================================================
+     * 28 CẢNH CÂU CHUYỆN (25/12/2026 -> 0:00 26/12/2026)
+     * =========================================================================
+     */
+    const SCENES = [
+      {
+        id: 1, title: 'Đêm Giáng sinh lớp 12', time: '25/12 · 22:15', env: 'outdoor',
+        envLabel: '❄️ Ngoài trời · Quảng trường tuyết', hobby: null,
+        speaker: 'Trúc', mood: 'vui & hoài niệm',
+        truc: { mood: 'smile', wave: true, bob: 1, x: 0.34 },
+        khai: { mood: 'smile', wave: false, bob: 1, x: 0.66 },
+        text: 'Hôm nay Giáng sinh rồi đó ông Khải! Ngày 25/12 luôn đặc biệt với tui, vì đúng ngày này năm lớp 10 tụi mình bắt đầu thân nhau.'
+      },
+      {
+        id: 2, title: 'Kỷ niệm 25/12 lớp 10', time: '25/12 · 22:22', env: 'outdoor',
+        envLabel: '🎄 Ngoài trời · Cây thông lấp lánh', hobby: null,
+        speaker: 'Trúc', mood: 'mỉm cười nhẹ',
+        truc: { mood: 'shy', wave: false, bob: 1, x: 0.36 },
+        khai: { mood: 'wink', wave: false, bob: 1, x: 0.65 },
+        text: 'Nhớ hồi đó mới nói chuyện vài câu đã thấy hợp cạ dễ sợ. Giờ lên lớp 12 rồi, không nhắn tin nhiều như lớp 10 với 11, cũng không còn thân như trước...'
+      },
+      {
+        id: 3, title: 'Lời cảm ơn năm lớp 11', time: '25/12 · 22:30', env: 'fireplace',
+        envLabel: '🔥 Trong nhà · Lò sưởi ấm áp', hobby: null,
+        speaker: 'Trúc', mood: 'cảm kích',
+        truc: { mood: 'grateful', wave: false, bob: 0.7, x: 0.34 },
+        khai: { mood: 'smile', wave: false, bob: 0.7, x: 0.66 },
+        text: '...nhưng tui vẫn cảm ơn ông rất nhiều vì đã giúp đỡ tui trong năm lớp 11, nhất là chuyện tâm lý và mấy lúc rối bời vì bạn bè.'
+      },
+      {
+        id: 4, title: 'Người đồng hành âm thầm', time: '25/12 · 22:38', env: 'fireplace',
+        envLabel: '📻 Trong nhà · Radio & Ánh lửa', hobby: 'music',
+        speaker: 'Khải', mood: 'ấm áp',
+        truc: { mood: 'smile', wave: false, bob: 0.8, x: 0.35 },
+        khai: { mood: 'smile', wave: true, bob: 1.2, x: 0.66 },
+        text: 'Ủa nghe sến vậy bà Trúc. Hồi đó tui chỉ nghe ông kể rồi bật beat lo-fi cho bớt căng thôi mà, ai dè ông nhớ kỹ tới giờ.'
+      },
+      {
+        id: 5, title: 'Chúc Giáng sinh an lành', time: '25/12 · 22:45', env: 'snow_santa',
+        envLabel: '🎅 Ngoài trời · Ông già Noel ghé qua', hobby: null,
+        speaker: 'Trúc', mood: 'rạng rỡ',
+        truc: { mood: 'smile', wave: true, bob: 1.2, x: 0.33 },
+        khai: { mood: 'smile', wave: true, bob: 1.1, x: 0.65 },
+        text: 'Cảm ơn vì đã đồng hành cùng tui nhen. Chúc ông Giáng sinh thật vui vẻ, an lành, ấm áp và bình yên sau những ngày chạy deadline học tập.'
+      },
+      {
+        id: 6, title: 'Bầu trời đêm yên bình', time: '25/12 · 22:52', env: 'snowman',
+        envLabel: '⛄ Ngoài trời · Người tuyết & Đèn sao', hobby: null,
+        speaker: 'Người kể', mood: 'nhẹ nhàng',
+        truc: { mood: 'smile', wave: false, bob: 0.8, x: 0.37 },
+        khai: { mood: 'calm', wave: false, bob: 0.8, x: 0.63 },
+        text: 'Tuyết rơi khẽ bên người tuyết nhỏ. Trước khi sang ngày mới, Trúc chuẩn bị vài món quà nhỏ đúng gu của cậu bạn mê Hóa, mê nhạc và mê ngành Y.'
+      },
+      {
+        id: 7, title: 'Phòng thí nghiệm Giáng sinh', time: '25/12 · 23:00', env: 'lab_tv',
+        envLabel: '🧪 Trong nhà · Tivi & Góc Hóa học', hobby: 'chem',
+        speaker: 'Trúc', mood: 'hào hứng',
+        truc: { mood: 'smile', wave: false, bob: 1, x: 0.32 },
+        khai: { mood: 'excited', wave: false, bob: 1.2, x: 0.67 },
+        text: 'Đầu tiên là góc Hóa học! Tui nghe nói có người pha dung dịch là quên cả giờ ăn cơm luôn hả?'
+      },
+      {
+        id: 8, title: 'Mini-game: Phản ứng đổi màu', time: '25/12 · 23:05', env: 'lab_tv',
+        envLabel: '🧪 Mini-game · Ánh sáng Giáng sinh', hobby: 'chem',
+        speaker: 'Trúc', mood: 'tinh nghịch',
+        truc: { mood: 'wink', wave: false, bob: 1, x: 0.3 },
+        khai: { mood: 'excited', wave: false, bob: 1.2, x: 0.68 },
+        text: 'Thử pha 3 giọt dung dịch trong bảng điều khiển để tạo phản ứng phát sáng màu thông – vàng kem – đỏ rượu vang nhé!',
+        minigame: 'chem'
+      },
+      {
+        id: 9, title: 'Tinh thể ấm áp', time: '25/12 · 23:12', env: 'lab_tv',
+        envLabel: '✨ Trong nhà · Ánh sáng phản ứng', hobby: 'chem',
+        speaker: 'Khải', mood: 'thích thú',
+        truc: { mood: 'smile', wave: false, bob: 1, x: 0.33 },
+        khai: { mood: 'smile', wave: true, bob: 1.1, x: 0.67 },
+        text: 'Công thức này đẹp nha! Cứ như phản ứng tỏa nhiệt nhẹ nhàng, giữ ấm cả căn phòng trong đêm đông.'
+      },
+      {
+        id: 10, title: 'Sổ lyric & Chiếc radio cũ', time: '25/12 · 23:18', env: 'radio_room',
+        envLabel: '📻 Trong nhà · Radio & Sóng nhạc', hobby: 'music',
+        speaker: 'Trúc', mood: 'mỉm cười',
+        truc: { mood: 'smile', wave: false, bob: 1.1, x: 0.34 },
+        khai: { mood: 'groove', wave: false, bob: 1.6, x: 0.66 },
+        text: 'Tiếp theo là góc âm nhạc, viết nhạc với rap của ông. Tivi đang chiếu sóng nhạc, còn radio thì sẵn sàng phát lời chúc.'
+      },
+      {
+        id: 11, title: 'Mini-game: Chọn beat lời chúc', time: '25/12 · 23:24', env: 'radio_room',
+        envLabel: '🎵 Mini-game · Bắt nhịp Giáng sinh', hobby: 'music',
+        speaker: 'Trúc', mood: 'vui vẻ',
+        truc: { mood: 'smile', wave: true, bob: 1.2, x: 0.32 },
+        khai: { mood: 'groove', wave: false, bob: 1.6, x: 0.68 },
+        text: 'Bấm bắt nhịp 4 lần theo tiếng chuông để mở khóa verse rap chúc Giáng sinh dành riêng cho ông Khải!',
+        minigame: 'rhythm'
+      },
+      {
+        id: 12, title: 'Verse nhỏ cho cậu bạn mê Rap', time: '25/12 · 23:30', env: 'radio_room',
+        envLabel: '🎤 Trong nhà · Flow ấm áp', hobby: 'music',
+        speaker: 'Khải', mood: 'tự hào & vui',
+        truc: { mood: 'smile', wave: false, bob: 1.2, x: 0.34 },
+        khai: { mood: 'wink', wave: true, bob: 1.5, x: 0.66 },
+        text: 'Beat mượt phết! "Giáng sinh không tuyết rơi dày, vẫn có lời chúc bay ngay tới Khải – viết nhạc chill, học hóa hăng say, tương lai áo blouse tỏa ngay ngày mai."'
+      },
+      {
+        id: 13, title: 'Áo blouse tương lai', time: '25/12 · 23:36', env: 'fireplace',
+        envLabel: '🩺 Trong nhà · Lò sưởi & Góc Y khoa', hobby: 'med',
+        speaker: 'Trúc', mood: 'ngưỡng mộ',
+        truc: { mood: 'grateful', wave: false, bob: 0.9, x: 0.34 },
+        khai: { mood: 'calm', wave: false, bob: 0.9, x: 0.66 },
+        text: 'Nhắc tới tương lai, tui vẫn rất nể ước mơ làm bác sĩ cứu người của ông. Người cứu người thì trước hết phải tự giữ mình khỏe mạnh đã.'
+      },
+      {
+        id: 14, title: 'Mini-game: Tiếp năng lượng bác sĩ', time: '25/12 · 23:41', env: 'fireplace',
+        envLabel: '💚 Mini-game · Chăm sóc sức khỏe', hobby: 'med',
+        speaker: 'Trúc', mood: 'quan tâm',
+        truc: { mood: 'smile', wave: false, bob: 1, x: 0.32 },
+        khai: { mood: 'smile', wave: false, bob: 1, x: 0.68 },
+        text: 'Hoàn thành 3 liều "năng lượng ấm" (Ngủ đủ giấc · Uống nước ấm · Nghỉ mắt) để nạp đầy pin cho ông bác sĩ tương lai!',
+        minigame: 'care'
+      },
+      {
+        id: 15, title: 'Nhịp tim bình yên', time: '25/12 · 23:46', env: 'fireplace',
+        envLabel: '🩺 Trong nhà · Năng lượng 100%', hobby: 'med',
+        speaker: 'Khải', mood: 'cảm động',
+        truc: { mood: 'smile', wave: false, bob: 0.9, x: 0.35 },
+        khai: { mood: 'grateful', wave: false, bob: 0.9, x: 0.65 },
+        text: 'Ok nhận đủ liều chăm sóc rồi nha. Nghe ống nghe nhịp đập đều thế này là thấy yên tâm hẳn.'
+      },
+      {
+        id: 16, title: 'Ánh đèn ngoài hiên', time: '25/12 · 23:50', env: 'outdoor_tree',
+        envLabel: '🎄 Ngoài trời · Cây thông & Tuyết rơi', hobby: null,
+        speaker: 'Người kể', mood: 'lắng đọng',
+        truc: { mood: 'smile', wave: false, bob: 0.8, x: 0.36 },
+        khai: { mood: 'calm', wave: false, bob: 0.8, x: 0.64 },
+        text: 'Ngoài kia, ông già Noel lướt qua vầng trăng. Bên trong, chiếc đồng hồ treo tường đang nhích từng nhịp cuối cùng của ngày 25/12.'
+      },
+      {
+        id: 17, title: 'Đếm ngược 23:57', time: '25/12 · 23:57', env: 'countdown',
+        envLabel: '⏳ Chuyển cảnh · Sắp sang 26/12', hobby: null,
+        speaker: 'Trúc', mood: 'hồi hộp',
+        truc: { mood: 'excited', wave: false, bob: 1.2, x: 0.34 },
+        khai: { mood: 'smile', wave: false, bob: 1.1, x: 0.66 },
+        text: 'Sắp tới rồi kìa! 23:57 rồi, ông có đoán được tui giấu gì sau cánh cửa bếp không?'
+      },
+      {
+        id: 18, title: 'Đếm ngược 23:58', time: '25/12 · 23:58', env: 'countdown',
+        envLabel: '⏳ Chuyển cảnh · Ánh đèn đổi sắc', hobby: null,
+        speaker: 'Khải', mood: 'tò mò',
+        truc: { mood: 'wink', wave: false, bob: 1.2, x: 0.34 },
+        khai: { mood: 'excited', wave: false, bob: 1.2, x: 0.66 },
+        text: 'Đừng nói là bánh kem nhé? Đúng ngày 26/12 luôn hả?'
+      },
+      {
+        id: 19, title: 'Đếm ngược 23:59', time: '25/12 · 23:59', env: 'countdown',
+        envLabel: '✨ Chuyển cảnh · 3... 2... 1...', hobby: null,
+        speaker: 'Người kể', mood: 'rộn ràng',
+        truc: { mood: 'excited', wave: true, bob: 1.5, x: 0.34 },
+        khai: { mood: 'excited', wave: true, bob: 1.4, x: 0.66 },
+        text: 'Lò sưởi bừng sáng, tivi nhấp nháy pháo hoa, kim phút chạm đúng vạch 12...'
+      },
+      {
+        id: 20, title: 'Khoảnh khắc 0:00', time: '26/12 · 00:00', env: 'birthday_party',
+        envLabel: '🎂 0:00 · 26/12/2026', hobby: null,
+        speaker: 'Trúc', mood: 'bùng nổ niềm vui',
+        truc: { mood: 'excited', wave: true, bob: 1.8, x: 0.31 },
+        khai: { mood: 'excited', wave: true, bob: 1.7, x: 0.7 },
+        text: '0:00 rồi!! Trúc đem bánh kem sinh nhật ra đây! Happy Birthday ông Khải!!'
+      },
+      {
+        id: 21, title: 'Bàn tiệc ánh nến', time: '26/12 · 00:01', env: 'cake_scene',
+        envLabel: '🕯️ Trong nhà · Bánh kem sinh nhật', hobby: null,
+        speaker: 'Khải', mood: 'xúc động',
+        truc: { mood: 'smile', wave: false, bob: 1.1, x: 0.28 },
+        khai: { mood: 'grateful', wave: false, bob: 1.1, x: 0.72 },
+        text: 'Cảm ơn bà nhiều lắm... Bánh đẹp quá, cả căn phòng ấm áp thật sự.'
+      },
+      {
+        id: 22, title: 'Mini-game: Thổi nến sinh nhật', time: '26/12 · 00:02', env: 'cake_scene',
+        envLabel: '🎂 Mini-game · Ước & Thổi nến', hobby: null,
+        speaker: 'Trúc', mood: 'háo hức',
+        truc: { mood: 'smile', wave: false, bob: 1.2, x: 0.28 },
+        khai: { mood: 'calm', wave: false, bob: 1, x: 0.72 },
+        text: 'Nhắm mắt ước một điều rồi bấm giữ nút Thổi nến (hoặc click vào ngọn nến) để tắt nến và tung pháo hoa giấy nhé!',
+        minigame: 'candle'
+      },
+      {
+        id: 23, title: 'Pháo hoa giấy rực rỡ', time: '26/12 · 00:03', env: 'birthday_party',
+        envLabel: '🎉 Sinh nhật · Chúc mừng Khải', hobby: null,
+        speaker: 'Trúc', mood: 'rạng rỡ',
+        truc: { mood: 'excited', wave: true, bob: 1.5, x: 0.32 },
+        khai: { mood: 'smile', wave: true, bob: 1.4, x: 0.68 },
+        text: 'Sinh nhật vui vẻ nha! Chúc ông tuổi mới thật nhiều sức khỏe, đầu óc minh mẫn để giải hết mấy bài Hóa khó.'
+      },
+      {
+        id: 24, title: 'Niềm tự hào của gia đình', time: '26/12 · 00:05', env: 'fireplace',
+        envLabel: '💛 Trong nhà · Lời nhắn gửi', hobby: 'med',
+        speaker: 'Trúc', mood: 'chân thành',
+        truc: { mood: 'grateful', wave: false, bob: 1, x: 0.34 },
+        khai: { mood: 'smile', wave: false, bob: 1, x: 0.66 },
+        text: 'Cố gắng phấn đấu học trở thành niềm tự hào của gia đình và tụi tui nhen. Ông phải cố lên đó, nhưng nhớ nghỉ ngơi cho đầy đủ vào!'
+      },
+      {
+        id: 25, title: 'Lời hứa của Khải', time: '26/12 · 00:07', env: 'radio_room',
+        envLabel: '🎶 Trong nhà · Nhịp tim & Beat', hobby: 'music',
+        speaker: 'Khải', mood: 'quyết tâm & ấm áp',
+        truc: { mood: 'smile', wave: false, bob: 1, x: 0.34 },
+        khai: { mood: 'groove', wave: true, bob: 1.4, x: 0.66 },
+        text: 'Chắc chắn rồi. Vừa viết nhạc, vừa giữ sức khỏe, vừa hướng tới chiếc áo blouse trắng.'
+      },
+      {
+        id: 26, title: 'Mong tụi mình vẫn chơi với nhau', time: '26/12 · 00:10', env: 'snowman',
+        envLabel: '⛄ Ngoài trời · Kỷ niệm tiếp nối', hobby: null,
+        speaker: 'Trúc', mood: 'nhẹ nhàng',
+        truc: { mood: 'shy', wave: true, bob: 1.1, x: 0.34 },
+        khai: { mood: 'smile', wave: true, bob: 1.1, x: 0.66 },
+        text: 'Mong tụi mình vẫn chơi với nhau nhen. Dù sau này bận rộn tới đâu, cứ thi thoảng gửi nhau một bài nhạc hay một lời hỏi thăm là đủ ấm rồi.'
+      },
+      {
+        id: 27, title: 'Tivi & Radio đêm sinh nhật', time: '26/12 · 00:15', env: 'lab_tv',
+        envLabel: '📺 Trong nhà · Khung hình lưu niệm', hobby: 'chem',
+        speaker: 'Người kể', mood: 'ấm áp',
+        truc: { mood: 'smile', wave: false, bob: 0.9, x: 0.34 },
+        khai: { mood: 'smile', wave: false, bob: 0.9, x: 0.66 },
+        text: 'Trên màn hình tivi, những phân tử lấp lánh hòa cùng ánh nến. Cả 25/12 lẫn 26/12 đều mang một sắc màu rất riêng của Khải.'
+      },
+      {
+        id: 28, title: 'Hẹn gặp ở những mùa lễ sau', time: '26/12 · 00:20', env: 'birthday_party',
+        envLabel: '🎄 Hoàn tất · 25–26/12/2026', hobby: null,
+        speaker: 'Trúc', mood: 'mỉm cười mãn nguyện',
+        truc: { mood: 'smile', wave: true, bob: 1.3, x: 0.33 },
+        khai: { mood: 'wink', wave: true, bob: 1.3, x: 0.67 },
+        text: 'Chúc ông sinh nhật thật trọn vẹn, ấm áp và rực rỡ nha Khải! Cảm ơn ông vì đã là một phần đẹp của thanh xuân tụi mình.'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * STATE & CANVAS RENDERER
+     * =========================================================================
+     */
+    const state = {
+      sceneIndex: 0,
+      autoPlay: false,
+      autoTimer: null,
+      candleLit: true,
+      chemMix: [],
+      chemGlowColor: '#f5c76b',
+      rhythmHits: 0,
+      careDone: { sleep: false, water: false, rest: false },
+      particles: [],
+      confetti: [],
+      smoothTrucX: 0.34,
+      smoothKhaiX: 0.66,
+      blinkTimer: 0,
+      isBlinking: false,
+      time: 0
+    };
+
+    const canvas = document.getElementById('sceneCanvas');
+    const ctx = canvas.getContext('2d');
+    const stageShell = document.getElementById('stageShell');
+
+    function resizeCanvas() {
+      const rect = stageShell.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initSnow() {
+      state.particles = Array.from({ length: 65 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.2 + Math.random() * 2.8,
+        speedY: 0.04 + Math.random() * 0.08,
+        drift: (Math.random() - 0.5) * 0.03,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function spawnConfetti(count = 95) {
+      const colors = ['#f5c76b', '#ff6b81', '#5eead4', '#fda4af', '#fde68a', '#93c5fd'];
+      for (let i = 0; i < count; i++) {
+        state.confetti.push({
+          x: Math.random(),
+          y: -0.05 - Math.random() * 0.25,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 0.14,
+          vy: 0.14 + Math.random() * 0.22,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 8,
+          color: colors[i % colors.length]
+        });
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    /**
+     * Vẽ phong cảnh chuyển linh hoạt (ngoài trời, lò sưởi, radio, tivi, bánh kem, đếm ngược)
+     */
+    function drawBackground(w, h, scene) {
+      const isOutdoor = ['outdoor', 'snow_santa', 'snowman', 'outdoor_tree'].includes(scene.env);
+      const isCountdown = scene.env === 'countdown';
+      const isBirthday = ['birthday_party', 'cake_scene'].includes(scene.env);
+
+      // Sky / Room gradient
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      if (isOutdoor) {
+        grad.addColorStop(0, '#081526');
+        grad.addColorStop(0.62, '#132d46');
+        grad.addColorStop(1, '#dcebf7');
+      } else if (isCountdown) {
+        grad.addColorStop(0, '#270b18');
+        grad.addColorStop(0.55, '#4b1726');
+        grad.addColorStop(1, '#1d1016');
+      } else if (isBirthday) {
+        grad.addColorStop(0, '#3a1122');
+        grad.addColorStop(0.55, '#261428');
+        grad.addColorStop(1, '#160d18');
+      } else {
+        grad.addColorStop(0, '#2b1017');
+        grad.addColorStop(0.58, '#1a2726');
+        grad.addColorStop(1, '#121214');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Stars / Moon for outdoor
+      if (isOutdoor) {
+        ctx.fillStyle = 'rgba(255, 248, 214, 0.9)';
+        ctx.beginPath();
+        ctx.arc(w * 0.84, h * 0.16, Math.min(w, h) * 0.065, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let i = 0; i < 24; i++) {
+          const sx = ((i * 97) % 100) / 100 * w;
+          const sy = ((i * 53) % 42) / 100 * h;
+          const alpha = 0.35 + 0.65 * Math.abs(Math.sin(state.time * 2 + i));
+          ctx.fillStyle = `rgba(255, 245, 210, ${alpha})`;
+          ctx.fillRect(sx, sy, 2, 2);
+        }
+
+        // Ground snow
+        ctx.fillStyle = '#e7f2fa';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.78);
+        ctx.quadraticCurveTo(w * 0.5, h * 0.72, w, h * 0.79);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Warm wooden floor
+        const floorGrad = ctx.createLinearGradient(0, h * 0.74, 0, h);
+        floorGrad.addColorStop(0, '#3a1d16');
+        floorGrad.addColorStop(1, '#1f0e0b');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, h * 0.74, w, h * 0.26);
+
+        // Warm rug
+        ctx.fillStyle = isBirthday ? 'rgba(184, 51, 72, 0.35)' : 'rgba(245, 199, 107, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.88, w * 0.38, h * 0.075, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Christmas Tree (outdoor, outdoor_tree, birthday_party)
+      if (['outdoor', 'outdoor_tree', 'birthday_party', 'snow_santa'].includes(scene.env)) {
+        drawTree(w * 0.14, h * 0.78, Math.min(w, h) * 0.48);
+      }
+
+      // Snowman
+      if (['snowman', 'outdoor', 'snow_santa'].includes(scene.env)) {
+        drawSnowman(w * 0.86, h * 0.77, Math.min(w, h) * 0.24);
+      }
+
+      // Santa flying
+      if (['snow_santa', 'outdoor_tree'].includes(scene.env)) {
+        const sx = ((state.time * 0.08) % 1.3 - 0.15) * w;
+        const sy = h * 0.18 + Math.sin(state.time * 3) * 10;
+        drawSanta(sx, sy);
+      }
+
+      // Fireplace (indoor warm scenes)
+      if (!isOutdoor) {
+        drawFireplace(w * 0.5, h * 0.56, Math.min(w * 0.24, 185), h * 0.24);
+      }
+
+      // Radio & TV for music/lab/countdown scenes
+      if (['radio_room', 'fireplace', 'birthday_party'].includes(scene.env)) {
+        drawRadio(w * 0.13, h * 0.72);
+      }
+      if (['lab_tv', 'countdown', 'radio_room'].includes(scene.env)) {
+        drawTV(w * 0.84, h * 0.53, scene.hobby === 'chem' ? state.chemGlowColor : '#f5c76b');
+      }
+
+      // Chemistry flask glow on lab_tv
+      if (scene.hobby === 'chem') {
+        drawChemSet(w * 0.5, h * 0.77, state.chemGlowColor);
+      }
+
+      // Birthday Cake on cake_scene & birthday_party
+      if (scene.env === 'cake_scene' || (scene.env === 'birthday_party' && scene.id >= 20)) {
+        drawCake(w * 0.5, h * 0.79, state.candleLit);
+      }
+
+      // Countdown big overlay text
+      if (scene.env === 'countdown') {
+        const map = { 17: '23:57', 18: '23:58', 19: '23:59' };
+        const label = map[scene.id] || '23:59';
+        ctx.save();
+        ctx.font = `700 ${Math.max(24, w * 0.05)}px 'Playfair Display', serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255, 224, 155, 0.92)';
+        ctx.shadowColor = 'rgba(255, 160, 80, 0.8)';
+        ctx.shadowBlur = 18;
+        ctx.fillText(`⏳ ${label} → 0:00`, w * 0.5, h * 0.17);
+        ctx.restore();
+      }
+    }
+
+    function drawTree(x, baseY, height) {
+      ctx.save();
+      ctx.fillStyle = '#4a2511';
+      ctx.fillRect(x - height * 0.08, baseY - height * 0.12, height * 0.16, height * 0.14);
+
+      const tiers = 3;
+      for (let i = 0; i < tiers; i++) {
+        const tY = baseY - height * (0.12 + i * 0.23);
+        const span = height * (0.44 - i * 0.09);
+        ctx.fillStyle = i % 2 === 0 ? '#0f4c3a' : '#156149';
+        ctx.beginPath();
+        ctx.moveTo(x, tY - height * 0.34);
+        ctx.lineTo(x - span, tY);
+        ctx.lineTo(x + span, tY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ornaments
+        const colors = ['#ff5964', '#ffd166', '#72efdd', '#ff9f1c'];
+        for (let k = -2; k <= 2; k++) {
+          const ox = x + k * span * 0.28;
+          const oy = tY - height * 0.08 + Math.abs(k) * 4;
+          const blink = 0.65 + 0.35 * Math.sin(state.time * 4 + i + k);
+          ctx.fillStyle = colors[(i + k + 4) % colors.length];
+          ctx.globalAlpha = blink;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Star
+      ctx.fillStyle = '#ffe07d';
+      ctx.beginPath();
+      ctx.arc(x, baseY - height * 0.85, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSnowman(x, baseY, size) {
+      ctx.save();
+      ctx.fillStyle = '#f4f9ff';
+      ctx.beginPath();
+      ctx.arc(x, baseY - size * 0.22, size * 0.26, 0, Math.PI * 2);
+      ctx.arc(x, baseY - size * 0.56, size * 0.19, 0, Math.PI * 2);
+      ctx.arc(x, baseY - size * 0.82, size * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+      // Scarf
+      ctx.fillStyle = '#c92a42';
+      ctx.fillRect(x - size * 0.14, baseY - size * 0.71, size * 0.28, size * 0.07);
+      // Carrot nose
+      ctx.fillStyle = '#ff7b29';
+      ctx.beginPath();
+      ctx.moveTo(x, baseY - size * 0.83);
+      ctx.lineTo(x - size * 0.13, baseY - size * 0.8);
+      ctx.lineTo(x, baseY - size * 0.77);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSanta(x, y) {
+      ctx.save();
+      ctx.fillStyle = '#d62839';
+      ctx.beginPath();
+      ctx.ellipse(x, y, 22, 11, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff5e4';
+      ctx.beginPath();
+      ctx.arc(x + 14, y - 4, 6, 0, Math.PI * 2);
+      ctx.fill();
+      // Sleigh trail
+      ctx.strokeStyle = 'rgba(255, 225, 140, 0.55)';
+      ctx.setLineDash([5, 6]);
+      ctx.beginPath();
+      ctx.moveTo(x - 24, y + 4);
+      ctx.lineTo(x - 86, y + 14);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFireplace(x, y, w, h) {
+      ctx.save();
+      // Glow
+      const glow = ctx.createRadialGradient(x, y + h * 0.2, 8, x, y + h * 0.2, w * 0.95);
+      glow.addColorStop(0, 'rgba(255, 152, 66, 0.36)');
+      glow.addColorStop(1, 'rgba(255, 152, 66, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, y + h * 0.2, w * 0.95, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Frame
+      ctx.fillStyle = '#5c261d';
+      ctx.fillRect(x - w * 0.5, y - h * 0.45, w, h * 0.9);
+      ctx.fillStyle = '#1d0d0b';
+      ctx.fillRect(x - w * 0.34, y - h * 0.12, w * 0.68, h * 0.57);
+
+      // Flame
+      const flicker = Math.sin(state.time * 11) * 6;
+      ctx.fillStyle = '#ff9f1c';
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.22, y + h * 0.42);
+      ctx.quadraticCurveTo(x, y - h * 0.22 + flicker, x + w * 0.22, y + h * 0.42);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffe66d';
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.11, y + h * 0.42);
+      ctx.quadraticCurveTo(x, y + flicker * 0.6, x + w * 0.11, y + h * 0.42);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRadio(x, y) {
+      ctx.save();
+      const bounce = Math.sin(state.time * 6) * 2.5;
+      ctx.fillStyle = '#7c3f27';
+      ctx.fillRect(x - 34, y - 24 + bounce, 68, 36);
+      ctx.fillStyle = '#f6e2b3';
+      ctx.fillRect(x - 26, y - 16 + bounce, 32, 16);
+      // Equalizer bars
+      ctx.fillStyle = '#ff6b81';
+      for (let i = 0; i < 4; i++) {
+        const bh = 5 + Math.abs(Math.sin(state.time * 8 + i)) * 12;
+        ctx.fillRect(x + 12 + i * 5, y - bh + bounce, 3, bh);
+      }
+      ctx.restore();
+    }
+
+    function drawTV(x, y, accentColor) {
+      ctx.save();
+      ctx.fillStyle = '#242933';
+      ctx.fillRect(x - 56, y - 36, 112, 72);
+      ctx.fillStyle = '#0e1b26';
+      ctx.fillRect(x - 50, y - 30, 100, 60);
+
+      // Wave / Molecule inside TV
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = -44; i <= 44; i += 4) {
+        const py = y + Math.sin(i * 0.12 + state.time * 5) * 14;
+        if (i === -44) ctx.moveTo(x + i, py);
+        else ctx.lineTo(x + i, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawChemSet(x, y, color) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(x - 52, y + 6, 104, 8);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x - 22, y - 4, 12, 0, Math.PI * 2);
+      ctx.arc(x + 22, y - 8, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCake(x, y, lit) {
+      ctx.save();
+      // Plate
+      ctx.fillStyle = '#fff5e6';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 18, 56, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Cake body
+      ctx.fillStyle = '#f8c8d8';
+      ctx.fillRect(x - 42, y - 16, 84, 32);
+      ctx.fillStyle = '#fff1d0';
+      ctx.fillRect(x - 44, y - 22, 88, 10);
+      // Candles
+      [-18, 0, 18].forEach((offset, idx) => {
+        ctx.fillStyle = idx === 1 ? '#ffd166' : '#ff5964';
+        ctx.fillRect(x + offset - 3, y - 42, 6, 20);
+        if (lit) {
+          const f = Math.sin(state.time * 16 + idx) * 2.5;
+          ctx.fillStyle = '#ffbe0b';
+          ctx.beginPath();
+          ctx.ellipse(x + offset, y - 48 + f, 5, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.restore();
+    }
+
+    /**
+     * Vẽ nhân vật linh hoạt (Trúc đeo kính, Khải có tai nghe & áo blouse/ống nghe)
+     */
+    function drawCharacter(opts) {
+      const { x, y, scale, isTruc, mood, wave, bobSpeed, isBlinking } = opts;
+      const bob = Math.sin(state.time * 3.2 * bobSpeed) * 4.5;
+      const sway = Math.sin(state.time * 2.0 * bobSpeed) * 0.04;
+
+      ctx.save();
+      ctx.translate(x, y + bob);
+      ctx.rotate(sway);
+      ctx.scale(scale, scale);
+
+      // Legs
+      ctx.fillStyle = isTruc ? '#3c2432' : '#233245';
+      ctx.fillRect(-16, 22, 12, 34);
+      ctx.fillRect(4, 22, 12, 34);
+
+      // Torso
+      if (isTruc) {
+        // Len đỏ rượu vang + khăn choàng kem
+        ctx.fillStyle = '#a82c42';
+        ctx.beginPath();
+        ctx.roundRect(-24, -18, 48, 46, 14);
+        ctx.fill();
+        ctx.fillStyle = '#fff5e4';
+        ctx.fillRect(-16, -20, 32, 10);
+      } else {
+        // Áo blouse bác sĩ tương lai + áo len xanh thông
+        ctx.fillStyle = '#1b4942';
+        ctx.beginPath();
+        ctx.roundRect(-25, -18, 50, 46, 14);
+        ctx.fill();
+        ctx.fillStyle = '#f4f8fb';
+        ctx.fillRect(-17, -16, 12, 42);
+        ctx.fillRect(5, -16, 12, 42);
+        // Dấu cộng y tế nhỏ
+        ctx.fillStyle = '#e63946';
+        ctx.fillRect(10, 4, 6, 2);
+        ctx.fillRect(12, 2, 2, 6);
+        // Ống nghe
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, -10, 14, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+      }
+
+      // Arms (with wave animation)
+      const waveAngle = wave ? Math.sin(state.time * 9) * 0.65 - 0.7 : 0.15;
+      ctx.strokeStyle = isTruc ? '#a82c42' : '#f4f8fb';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      // Left arm
+      ctx.beginPath();
+      ctx.moveTo(-22, -10);
+      ctx.lineTo(-34, 12);
+      ctx.stroke();
+      // Right arm
+      ctx.beginPath();
+      ctx.moveTo(22, -10);
+      ctx.lineTo(22 + Math.cos(waveAngle) * 24, -10 + Math.sin(waveAngle) * 24);
+      ctx.stroke();
+
+      // Head
+      ctx.fillStyle = '#ffe0c7';
+      ctx.beginPath();
+      ctx.arc(0, -44, 27, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair
+      if (isTruc) {
+        ctx.fillStyle = '#3d2226';
+        ctx.beginPath();
+        ctx.arc(0, -49, 28, Math.PI * 0.95, Math.PI * 2.05);
+        ctx.lineTo(28, -26);
+        ctx.lineTo(20, -26);
+        ctx.lineTo(18, -42);
+        ctx.lineTo(-18, -42);
+        ctx.lineTo(-20, -26);
+        ctx.lineTo(-28, -26);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#202630';
+        ctx.beginPath();
+        ctx.arc(0, -50, 28, Math.PI, Math.PI * 2);
+        ctx.fill();
+        // Headphones
+        ctx.strokeStyle = '#f5c76b';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(0, -46, 30, Math.PI * 1.05, Math.PI * 1.95);
+        ctx.stroke();
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(-34, -52, 8, 16);
+        ctx.fillRect(26, -52, 8, 16);
+      }
+
+      // Eyes
+      ctx.strokeStyle = '#26181a';
+      ctx.lineWidth = 2.6;
+      if (isBlinking || mood === 'wink') {
+        ctx.beginPath();
+        ctx.moveTo(-14, -44);
+        ctx.lineTo(-6, -44);
+        if (mood === 'wink') {
+          ctx.arc(10, -44, 3.2, 0, Math.PI * 2);
+        } else {
+          ctx.moveTo(6, -44);
+          ctx.lineTo(14, -44);
+        }
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#26181a';
+        ctx.beginPath();
+        ctx.arc(-10, -44, 3.4, 0, Math.PI * 2);
+        ctx.arc(10, -44, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Glasses for Trúc
+      if (isTruc) {
+        ctx.strokeStyle = '#f5c76b';
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(-20, -51, 17, 13);
+        ctx.strokeRect(3, -51, 17, 13);
+        ctx.beginPath();
+        ctx.moveTo(-3, -45);
+        ctx.lineTo(3, -45);
+        ctx.stroke();
+      }
+
+      // Blush
+      ctx.fillStyle = 'rgba(255, 118, 138, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(-16, -37, 5.5, 3, 0, 0, Math.PI * 2);
+      ctx.ellipse(16, -37, 5.5, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mouth
+      ctx.strokeStyle = '#6e2530';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      if (mood === 'excited') {
+        ctx.arc(0, -35, 6.5, 0, Math.PI);
+      } else if (mood === 'grateful') {
+        ctx.arc(0, -34, 4.5, 0.1, Math.PI - 0.1);
+      } else {
+        ctx.arc(0, -36, 5.5, 0.15, Math.PI - 0.15);
+      }
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function renderLoop() {
+      const w = stageShell.clientWidth;
+      const h = stageShell.clientHeight;
+      const scene = SCENES[state.sceneIndex];
+
+      state.time += 0.016;
+      state.blinkTimer += 0.016;
+      if (state.blinkTimer > 3.2) {
+        state.isBlinking = true;
+        if (state.blinkTimer > 3.35) {
+          state.isBlinking = false;
+          state.blinkTimer = 0;
+        }
+      }
+
+      // Smooth walking positions
+      state.smoothTrucX += (scene.truc.x - state.smoothTrucX) * 0.08;
+      state.smoothKhaiX += (scene.khai.x - state.smoothKhaiX) * 0.08;
+
+      drawBackground(w, h, scene);
+
+      const charScale = Math.max(0.72, Math.min(1.22, w / 860));
+      const baseCharY = h * 0.74;
+
+      drawCharacter({
+        x: w * state.smoothTrucX,
+        y: baseCharY,
+        scale: charScale,
+        isTruc: true,
+        mood: scene.truc.mood,
+        wave: scene.truc.wave,
+        bobSpeed: scene.truc.bob,
+        isBlinking: state.isBlinking
+      });
+
+      drawCharacter({
+        x: w * state.smoothKhaiX,
+        y: baseCharY,
+        scale: charScale,
+        isTruc: false,
+        mood: scene.khai.mood,
+        wave: scene.khai.wave,
+        bobSpeed: scene.khai.bob,
+        isBlinking: state.isBlinking
+      });
+
+      // Snow particles
+      for (const p of state.particles) {
+        p.y += p.speedY * 0.016;
+        p.x += (p.drift + Math.sin(state.time + p.phase) * 0.012) * 0.016;
+        if (p.y > 1.05) { p.y = -0.04; p.x = Math.random(); }
+        if (p.x > 1.05) p.x = -0.04;
+        if (p.x < -0.05) p.x = 1.04;
+
+        ctx.fillStyle = 'rgba(255, 250, 240, 0.78)';
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Confetti
+      for (let i = state.confetti.length - 1; i >= 0; i--) {
+        const c = state.confetti[i];
+        c.x += c.vx * 0.016;
+        c.y += c.vy * 0.016;
+        c.rot += c.vRot * 0.016;
+        ctx.save();
+        ctx.translate(c.x * w, c.y * h);
+        ctx.rotate(c.rot);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        ctx.restore();
+        if (c.y > 1.1) state.confetti.splice(i, 1);
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    /**
+     * =========================================================================
+     * MINI-GAMES (Hóa học, Nhịp nhạc/Rap, Chăm sóc Y khoa, Thổi nến)
+     * =========================================================================
+     */
+    function openMinigame(type) {
+      const overlay = document.getElementById('minigameOverlay');
+      const box = document.getElementById('minigameBox');
+      overlay.classList.remove('hidden');
+
+      if (type === 'chem') {
+        state.chemMix = [];
+        box.innerHTML = `
+          <h3 class="font-display text-lg font-bold text-amber-200 mb-1">🧪 Mini-game: Pha phản ứng Giáng sinh</h3>
+          <p class="text-xs sm:text-sm text-amber-100/80 mb-4">Chọn 3 dung dịch để tạo ánh sáng phát quang tặng Khải:</p>
+          <div class="grid grid-cols-3 gap-2.5 mb-4">
+            <button data-chem="pine:#34d399" class="chem-btn btn-ghost py-3 text-sm font-semibold">🌿 CuSO₄</button>
+            <button data-chem="gold:#fbbf24" class="chem-btn btn-ghost py-3 text-sm font-semibold">✨ NaCl</button>
+            <button data-chem="wine:#fb7185" class="chem-btn btn-ghost py-3 text-sm font-semibold">🍷 Sr(NO₃)₂</button>
+          </div>
+          <p id="chemStatus" class="text-xs text-emerald-200">Đã chọn: 0 / 3 dung dịch</p>
+        `;
+        box.querySelectorAll('.chem-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [name, color] = btn.dataset.chem.split(':');
+            state.chemMix.push(name);
+            state.chemGlowColor = color;
+            AudioEngine.playPop(560 + state.chemMix.length * 90);
+            btn.disabled = true;
+            const st = document.getElementById('chemStatus');
+            st.textContent = `Đã chọn: ${state.chemMix.length} / 3 dung dịch`;
+            if (state.chemMix.length >= 3) {
+              st.textContent = 'Phản ứng tỏa sáng thành công! Tivi & ống nghiệm đã đổi màu ấm áp.';
+              setTimeout(() => {
+                overlay.classList.add('hidden');
+                showToast('✨ Phản ứng đổi màu hoàn tất!');
+              }, 850);
+            }
+          });
+        });
+      } else if (type === 'rhythm') {
+        state.rhythmHits = 0;
+        box.innerHTML = `
+          <h3 class="font-display text-lg font-bold text-amber-200 mb-1">🎵 Mini-game: Bắt nhịp Rap Giáng sinh</h3>
+          <p class="text-xs sm:text-sm text-amber-100/80 mb-4">Bấm vào beat 4 lần để mở khóa verse chúc Khải:</p>
+          <button id="beatBtn" class="btn-gold glow-ring w-full py-4 text-base mb-3">🥁 BẮT NHỊP (0 / 4)</button>
+          <p class="text-xs text-amber-100/70">Gợi ý: bấm nhịp nhàng như đang gõ bàn theo lo-fi.</p>
+        `;
+        document.getElementById('beatBtn').addEventListener('click', (e) => {
+          state.rhythmHits++;
+          AudioEngine.playPop(340 + state.rhythmHits * 110);
+          e.target.textContent = `🥁 BẮT NHỊP (${state.rhythmHits} / 4)`;
+          if (state.rhythmHits >= 4) {
+            overlay.classList.add('hidden');
+            showToast('🎤 Đã mở khóa verse rap Giáng sinh!');
+          }
+        });
+      } else if (type === 'care') {
+        state.careDone = { sleep: false, water: false, rest: false };
+        box.innerHTML = `
+          <h3 class="font-display text-lg font-bold text-amber-200 mb-1">🩺 Mini-game: Tiếp năng lượng bác sĩ</h3>
+          <p class="text-xs sm:text-sm text-amber-100/80 mb-4">Chọn đủ 3 liều chăm sóc để Khải giữ sức khỏe:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button data-care="sleep" class="care-btn btn-ghost py-3 text-sm">😴 Ngủ đủ giấc</button>
+            <button data-care="water" class="care-btn btn-ghost py-3 text-sm">🍵 Nước ấm</button>
+            <button data-care="rest" class="care-btn btn-ghost py-3 text-sm">👀 Nghỉ mắt</button>
+          </div>
+        `;
+        box.querySelectorAll('.care-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.care;
+            state.careDone[k] = true;
+            btn.disabled = true;
+            btn.classList.add('border-emerald-300', 'text-emerald-200');
+            AudioEngine.playChime();
+            if (Object.values(state.careDone).every(Boolean)) {
+              setTimeout(() => {
+                overlay.classList.add('hidden');
+                showToast('💚 Năng lượng bác sĩ tương lai: 100%!');
+              }, 550);
+            }
+          });
+        });
+      } else if (type === 'candle') {
+        state.candleLit = true;
+        box.innerHTML = `
+          <h3 class="font-display text-lg font-bold text-amber-200 mb-1">🎂 Mini-game: Ước &amp; Thổi nến sinh nhật</h3>
+          <p class="text-xs sm:text-sm text-amber-100/80 mb-4">Bấm nút bên dưới để thổi tắt nến và tung pháo hoa giấy cho Khải (26/12/2026):</p>
+          <button id="blowBtn" class="btn-gold glow-ring w-full py-4 text-base">🌬️ THỔI NẾN &amp; TUNG PHÁO HOA</button>
+        `;
+        document.getElementById('blowBtn').addEventListener('click', () => {
+          state.candleLit = false;
+          spawnConfetti(140);
+          AudioEngine.playHappyBirthdayChime();
+          overlay.classList.add('hidden');
+          showToast('🎉 Happy Birthday Khải! Chúc tuổi mới rực rỡ!');
+        });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * UI SYNC & CONTROLS
+     * =========================================================================
+     */
+    function applyScene(index) {
+      state.sceneIndex = Math.max(0, Math.min(SCENES.length - 1, index));
+      const scene = SCENES[state.sceneIndex];
+
+      // Crossfade flash
+      const fade = document.getElementById('sceneFade');
+      fade.classList.add('active');
+      setTimeout(() => fade.classList.remove('active'), 360);
+
+      document.getElementById('sceneBadge').textContent = `Cảnh ${scene.id} / ${SCENES.length}`;
+      document.getElementById('progressBar').style.width = `${((scene.id) / SCENES.length) * 100}%`;
+      document.getElementById('clockBadge').textContent = scene.time;
+      document.getElementById('envTag').textContent = scene.envLabel;
+      document.getElementById('speakerBadge').textContent = scene.speaker;
+      document.getElementById('moodBadge').textContent = scene.mood;
+      document.getElementById('sceneTitle').textContent = scene.title;
+      document.getElementById('dialogueText').textContent = scene.text;
+
+      const hobbyTag = document.getElementById('hobbyTag');
+      const hobbyMap = { chem: '🧪 Hóa học', music: '🎧 Âm nhạc & Rap', med: '🩺 Y khoa' };
+      if (scene.hobby && hobbyMap[scene.hobby]) {
+        hobbyTag.textContent = hobbyMap[scene.hobby];
+        hobbyTag.classList.remove('hidden');
+      } else {
+        hobbyTag.classList.add('hidden');
+      }
+
+      const replayBtn = document.getElementById('btnReplayGame');
+      if (scene.minigame) {
+        replayBtn.classList.remove('hidden');
+        openMinigame(scene.minigame);
+      } else {
+        replayBtn.classList.add('hidden');
+        document.getElementById('minigameOverlay').classList.add('hidden');
+      }
+
+      if (scene.id >= 20) {
+        spawnConfetti(35);
+      }
+
+      document.getElementById('btnPrev').disabled = state.sceneIndex === 0;
+      document.getElementById('btnNext').textContent = state.sceneIndex === SCENES.length - 1 ? 'Hoàn tất ✨' : 'Tiếp tục →';
+    }
+
+    function stopAutoPlay() {
+      state.autoPlay = false;
+      clearInterval(state.autoTimer);
+      state.autoTimer = null;
+      document.getElementById('autoIcon').textContent = '▶️';
+      document.getElementById('autoLabel').textContent = 'Tự động phát';
+    }
+
+    function toggleAutoPlay() {
+      if (state.autoPlay) {
+        stopAutoPlay();
+        return;
+      }
+      state.autoPlay = true;
+      document.getElementById('autoIcon').textContent = '⏸️';
+      document.getElementById('autoLabel').textContent = 'Đang tự động';
+      state.autoTimer = setInterval(() => {
+        if (document.getElementById('minigameOverlay').classList.contains('hidden')) {
+          if (state.sceneIndex < SCENES.length - 1) {
+            applyScene(state.sceneIndex + 1);
+          } else {
+            stopAutoPlay();
+          }
+        }
+      }, 4800);
+    }
+
+    function buildSceneModal() {
+      const grid = document.getElementById('sceneGrid');
+      grid.innerHTML = '';
+      SCENES.forEach((s, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-ghost p-3 text-left flex flex-col gap-0.5';
+        btn.innerHTML = `
+          <div class="flex items-center justify-between text-xs text-amber-300 font-semibold">
+            <span>Cảnh ${s.id} · ${s.time}</span>
+            <span>${s.minigame ? '🎮' : ''}</span>
+          </div>
+          <div class="text-sm text-amber-50 font-medium">${s.title}</div>
+        `;
+        btn.addEventListener('click', () => {
+          stopAutoPlay();
+          applyScene(idx);
+          document.getElementById('sceneModal').classList.add('hidden');
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    // Events
+    document.getElementById('btnNext').addEventListener('click', () => {
+      stopAutoPlay();
+      if (state.sceneIndex < SCENES.length - 1) {
+        applyScene(state.sceneIndex + 1);
+      } else {
+        spawnConfetti(110);
+        AudioEngine.playHappyBirthdayChime();
+        showToast('🎄 Chúc Khải Giáng sinh & Sinh nhật thật ấm áp!');
+      }
+    });
+
+    document.getElementById('btnPrev').addEventListener('click', () => {
+      stopAutoPlay();
+      applyScene(state.sceneIndex - 1);
+    });
+
+    document.getElementById('btnAuto').addEventListener('click', toggleAutoPlay);
+
+    document.getElementById('btnRestart').addEventListener('click', () => {
+      stopAutoPlay();
+      state.candleLit = true;
+      applyScene(0);
+    });
+
+    document.getElementById('btnJumpMidnight').addEventListener('click', () => {
+      stopAutoPlay();
+      applyScene(19); // Cảnh 20: 0:00 26/12/2026
+      spawnConfetti(80);
+      AudioEngine.playChime();
+    });
+
+    document.getElementById('btnReplayGame').addEventListener('click', () => {
+      const s = SCENES[state.sceneIndex];
+      if (s.minigame) openMinigame(s.minigame);
+    });
+
+    document.getElementById('btnAudio').addEventListener('click', () => {
+      const on = AudioEngine.toggle();
+      document.getElementById('audioIcon').textContent = on ? '🔊' : '🔇';
+      document.getElementById('audioLabel').textContent = on ? 'Đang phát lo-fi' : 'Bật nhạc lo-fi';
+    });
+
+    document.getElementById('btnSceneList').addEventListener('click', () => {
+      buildSceneModal();
+      document.getElementById('sceneModal').classList.remove('hidden');
+    });
+
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      document.getElementById('sceneModal').classList.add('hidden');
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') document.getElementById('btnNext').click();
+      if (e.key === 'ArrowLeft') document.getElementById('btnPrev').click();
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Boot
+    resizeCanvas();
+    initSnow();
+    applyScene(0);
+    requestAnimationFrame(renderLoop);
+  </script>
+</body>
+</html>
